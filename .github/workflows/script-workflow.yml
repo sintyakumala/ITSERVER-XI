@@ -45,6 +45,7 @@ jobs:
       - name: Execute Test Script
         run: ./scripts/my-script.sh
 
+
   package-and-deploy:
     needs: build-and-test
     runs-on: ubuntu-latest
