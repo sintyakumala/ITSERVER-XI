@@ -5,14 +5,13 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  workflow_dispatch:
 
 jobs:
   build-and-test:
-    runs-on: debian-latest
-
+    runs-on: ubuntu-latest
     permissions:
       contents: read
+      security-events: write
 
     env:
       REQUIRED_VAR: "workflow_value"
@@ -25,17 +24,17 @@ jobs:
         run: chmod +x scripts/my-script.sh
 
       # LINTING STAGE
-      - name: Install ShellCheck
+      - name: Install ShellCheck (Linter)
         run: sudo apt-get update && sudo apt-get install -y shellcheck
 
-      - name: Run ShellCheck
+      - name: Run ShellCheck on the script
         run: shellcheck scripts/my-script.sh
 
       # SECURITY STAGE
-      - name: Install Flawfinder
+      - name: Install Flawfinder (SAST Tool)
         run: sudo apt-get install -y flawfinder
 
-      - name: Run Flawfinder security scan
+      - name: Run Flawfinder security scan on script
         run: flawfinder scripts/my-script.sh
 
       # TESTING STAGE
@@ -49,9 +48,9 @@ jobs:
   package-and-deploy:
     needs: build-and-test
     runs-on: debian-latest
-
     permissions:
       contents: read
+      actions: write
 
     steps:
       - name: Checkout repository code
